@@ -51,6 +51,7 @@ export const emails = sqliteTable("email", {
   expiresAtIdx: index("email_expires_at_idx").on(table.expiresAt),
   userIdIdx: index("email_user_id_idx").on(table.userId),
   addressLowerIdx: index("email_address_lower_idx").on(sql`LOWER(${table.address})`),
+  userIdCreatedAtIdx: index("email_user_id_created_at_idx").on(table.userId, table.createdAt),
 }))
 
 export const messages = sqliteTable("message", {
@@ -73,6 +74,7 @@ export const messages = sqliteTable("message", {
 }, (table) => ({
   emailIdIdx: index("message_email_id_idx").on(table.emailId),
   emailIdReceivedAtTypeIdx: index("message_email_id_received_at_type_idx").on(table.emailId, table.receivedAt, table.type),
+  emailIdSentAtIdx: index("message_email_id_sent_at_idx").on(table.emailId, table.sentAt),
 }))
 
 export const webhooks = sqliteTable('webhook', {
@@ -98,7 +100,9 @@ export const roles = sqliteTable("role", {
   description: text("description"),
   createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(() => new Date()),
   updatedAt: integer("updated_at", { mode: "timestamp" }).$defaultFn(() => new Date()),
-});
+}, (table) => ({
+  nameIdx: index("role_name_idx").on(table.name),
+}));
 
 export const userRoles = sqliteTable("user_role", {
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
